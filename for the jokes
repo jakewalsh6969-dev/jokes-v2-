@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crude(ish) Jokes — Tap the Box</title>
+  <meta name="description" content="Tap the small box to reveal 'jokes' after a random joke." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --box: #1f2937;
+      --box-border: #374151;
+      --success: #34d399;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 70% -10%, #1f2937 0%, var(--bg) 40%, #0b1225 100%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(720px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      backdrop-filter: blur(3px);
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.2px;
+    }
+    p.subtitle {
+      margin: 0 0 24px 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    blockquote {
+      margin: 0;
+      padding: 18px 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      font-size: 1.3rem;
+      line-height: 1.5;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.2s ease;
+    }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .tiny-box {
+  width: 50px;
+  height: 50px;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 2px solid var(--box-border);
+      background: var(--box);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .tiny-box:active { transform: scale(0.96); }
+    .reveal-chip {
+      display: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--success);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    footer {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="title">
+    <h1 id="title">The Jokes Machine</h1>
+    <p class="subtitle">Tap the little box to reveal the punchline (just kidding — it only says “jokes”).</p>
+    <p style='margin-top:8px; font-size:0.9rem; color:#9ca3af;'>This app was made for Erica ❤️</p>
+
+    <blockquote id="jokeText" aria-live="polite"></blockquote>
+
+    <div class="controls">
+      <div class="row">
+        <div class="tiny-box" id="tinyBox" role="button" tabindex="0" aria-label="Reveal">
+          ▢
+        </div>
+        <span style="font-size:0.9rem; color:#9ca3af;">press me →</span>
+        <span class="reveal-chip" id="revealChip">jokes</span>
+      </div>
+      <button class="btn" id="nextBtn" aria-label="New joke">New joke</button>
+    </div>
+
+    <footer>
+      Tip: Add to Home Screen on iPhone (share → <span class="kbd">Add to Home Screen</span>).
+    </footer>
+  </main>
+
+  <script>
+    // 100 light, cheeky jokes (PG to PG-13, no slurs or explicit content).
+    const jokes = [
+      "I told my friend she drew her eyebrows too high. She looked surprised.",
+      "I threw a boomerang a few years ago. I now live in constant fear.",
+      "My wife told me to stop impersonating a flamingo. I had to put my foot down.",
+      "I would avoid the sushi if I was you. It’s a little fishy.",
+      "What do you call a factory that makes okay products? A satisfactory.",
+      "I used to be addicted to soap, but I’m clean now.",
+      "What do you call a belt made of watches? A waist of time.",
+      "I’m reading a book about anti-gravity. It’s impossible to put down.",
+      "I told my doctor I broke my arm in two places. He told me to stop going to those places.",
+      "Why don’t skeletons fight each other? They don’t have the guts.",
+      "I used to play piano by ear, now I use my hands.",
+      "I told my computer I needed a break, and it said: 'No problem, I’ll go to sleep.'",
+      "Why did the scarecrow win an award? He was outstanding in his field.",
+      "I only know 25 letters of the alphabet. I don’t know y.",
+      "What do you call fake spaghetti? An impasta.",
+      "I asked my dog what’s two minus two. He said nothing.",
+      "What do you call cheese that isn’t yours? Nacho cheese.",
+      "Why did the math book look so sad? Because of all its problems.",
+      "What do you call a fish wearing a bowtie? Sofishticated.",
+      "I told a joke about construction, but I’m still working on it.",
+      "I used to hate facial hair… but then it grew on me.",
+      "I’m on a seafood diet. I see food and I eat it.",
+      "Why can’t a nose be 12 inches long? Because then it would be a foot.",
+      "I don’t trust stairs. They’re always up to something.",
+      "What do you call a magician who loses his magic? Ian.",
+      "Want to hear a joke about paper? Never mind, it’s tearable.",
+      "I don’t play soccer because I enjoy the sport. I’m just doing it for kicks.",
+      "Why did the golfer bring two pairs of pants? In case he got a hole in one.",
+      "I used to be a baker, then I couldn’t make enough dough.",
+      "What did one wall say to the other? I’ll meet you at the corner.",
+      "I got hit in the head with a can of soda. Luckily, it was a soft drink.",
+      "Why did the bicycle fall over? It was two-tired.",
+      "I once had a job crushing cans. It was soda pressing.",
+      "Why don’t eggs tell jokes? They’d crack each other up.",
+      "I ordered a chicken and an egg from Amazon. I’ll let you know.",
+      "Parallel lines have so much in common. It’s a shame they’ll never meet.",
+      "What do you call a line of men waiting to get haircuts? A barberqueue.",
+      "Did you hear about the claustrophobic astronaut? He just needed a little space.",
+      "Why did the tomato turn red? It saw the salad dressing.",
+      "I used to be a personal trainer, but I gave my too-cents.",
+      "Why did the coffee file a police report? It got mugged.",
+      "I told my friend 10 jokes to get him to laugh. Sadly, no pun in ten did.",
+      "What do you call a sleeping bull? A bulldozer.",
+      "I’m so good at sleeping, I can do it with my eyes closed.",
+      "What did the ocean say to the shore? Nothing, it just waved.",
+      "Why don’t some couples go to the gym? Because some relationships don’t work out.",
+      "I used to be a banker but I lost interest.",
+      "What do you call a dinosaur with an extensive vocabulary? A thesaurus.",
+      "I gave all my dead batteries away today… free of charge.",
+      "I don’t trust those trees. They seem kind of shady.",
+      "Did you hear about the restaurant on the moon? Great food, no atmosphere.",
+      "What’s brown and sticky? A stick.",
+      "What did the janitor say when he jumped out of the closet? Supplies!",
+      "If a child refuses to nap, are they guilty of resisting a rest?",
+      "How do you organize a space party? You planet.",
+      "Why did the cookie go to the hospital? Because he felt crummy.",
+      "I tried to catch fog yesterday. Mist.",
+      "What do you call an elephant that doesn’t matter? An irrelephant.",
+      "Why do bees have sticky hair? Because they use honeycombs.",
+      "What did the buffalo say to his son when he left? Bison.",
+      "Why did the picture go to jail? It was framed.",
+      "What do you call a cow with no legs? Ground beef.",
+      "I used to work at a calendar factory but I got fired for taking a couple of days off.",
+      "Why did the scarecrow keep getting promoted? He was outstanding in his field.",
+      "How does a penguin build its house? Igloos it together.",
+      "Why did the orange stop? It ran out of juice.",
+      "What’s the best thing about Switzerland? I don’t know, but the flag is a big plus.",
+      "I told a joke about chemistry. There was no reaction.",
+      "How do you make a tissue dance? Put a little boogie in it.",
+      "Why did the stadium get hot after the game? All the fans left.",
+      "Did you hear about the guy whose left side was cut off? He’s all right now.",
+      "What do you call a bear with no teeth? A gummy bear.",
+      "Why can’t you hear a pterodactyl go to the bathroom? Because the “P” is silent.",
+      "I’m reading a book about glue. I can’t put it down.",
+      "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+      "Why don’t programmers like nature? Too many bugs.",
+      "Why did the hipster burn his mouth? He drank coffee before it was cool.",
+      "I’d tell you a joke about UDP, but you might not get it.",
+      "I told my boss I needed a raise; he said: inflation already did.",
+      "Why was the broom late? It overswept.",
+      "What do you call birds that stick together? Velcrows.",
+      "What do you call a nervous javelin thrower? Shakespeare.",
+      "I poured root beer into a square cup. Now it’s just beer.",
+      "What do you call a pile of cats? A meowtain.",
+      "Why was the computer cold? It left its Windows open.",
+      "Why did the photo go to jail? It was framed.",
+      "What do you call a fish with no eyes? Fsh.",
+      "Why did the man run around his bed? He was trying to catch up on sleep.",
+      "Why did the mushroom go to the party? Because he’s a fungi.",
+      "What do you call a can opener that doesn’t work? A can’t opener.",
+      "Why did the scarecrow get promoted? He was outstanding in his field.",
+      "What do you call a snowman with a six-pack? An abdominal snowman.",
+      "What do you call an alligator in a vest? An investigator.",
+      "Why did the bicycle stand up by itself? It was two-tired.",
+      "What do you call a dog that does magic? A labracadabrador.",
+      "Why did the music teacher go to jail? She got caught with too many sharp objects.",
+      "I told my phone it was being clingy. Now it won’t leave me alone.",
+      "Why did the barber win the race? He knew a shortcut.",
+      "Why did the golfer wear two pairs of pants? In case of a hole in one.",
+      "Why did the clock get kicked out of class? It tocked too much.",
+      "What do you call a parade of rabbits hopping backwards? A receding hare-line.",
+      "What’s orange and sounds like a parrot? A carrot.",
+      "Why don’t vampires go to barbecues? They’re afraid of stakes."
+    ];
+
+    const jokeText = document.getElementById('jokeText');
+    const nextBtn = document.getElementById('nextBtn');
+    const tinyBox = document.getElementById('tinyBox');
+    const revealChip = document.getElementById('revealChip');
+
+    function pickRandom() {
+      return jokes[Math.floor(Math.random() * jokes.length)];
+    }
+
+    function showNewJoke() {
+      jokeText.textContent = pickRandom();
+      revealChip.style.display = 'none';
+      tinyBox.setAttribute('aria-pressed', 'false');
+      tinyBox.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--box-border');
+      tinyBox.textContent = '▢';
+    }
+
+    tinyBox.addEventListener('click', () => {
+      revealChip.style.display = 'inline-block';
+      tinyBox.setAttribute('aria-pressed', 'true');
+      tinyBox.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--success');
+      tinyBox.textContent = '▣';
+    });
+
+    tinyBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        tinyBox.click();
+      }
+    });
+
+    nextBtn.addEventListener('click', showNewJoke);
+
+    // Initialize
+    showNewJoke();
+  </script>
+</body>
+</html>
